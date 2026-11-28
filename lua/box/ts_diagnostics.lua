@@ -290,6 +290,10 @@ diagnose = function(buf)
     end))
 end
 
+function M.is_enabled()
+    return config.enabled
+end
+
 function M.setup(opts)
     config = vim.tbl_deep_extend("force", DEFAULTS, opts or {})
     if config.enabled then
