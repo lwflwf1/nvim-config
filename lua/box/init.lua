@@ -62,11 +62,20 @@ function M.setup()
             }
         }
     )
-    require("box.ts_diagnostics").setup(
-        {
-            enabled_ft = {"systemverilog"},
-        }
-    )
+
+    local ts_diagnostics_ft = { "systemverilog" }
+
+    vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("box.ts_diagnostics_lazy", { clear = true }),
+        pattern = ts_diagnostics_ft,
+        once = true,
+        callback = function ()
+            require("box.ts_diagnostics").setup({
+                enabled_ft = ts_diagnostics_ft,
+            })
+        end,
+    })
+
 end
 
 function M.setup_late()
