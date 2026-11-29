@@ -31,13 +31,6 @@ return {
                 ["<Tab>"] = false,
                 ["<S-Tab>"] = false,
                 ["<CR>"] = false,
-                -- Alt+n / Alt+p for snippet jumps: no `fallback` here — blink's
-                -- fallback replays the raw key (ESC+n) when unmapped, which would
-                -- exit insert mode outside snippets. Also keeps <C-h> free: in
-                -- Windows Terminal Shift+BS/Ctrl+H send 0x08 = <C-h>, which would
-                -- otherwise jump instead of delete.
-                ["<M-n>"] = { "snippet_forward" },
-                ["<M-p>"] = { "snippet_backward" },
             },
 -- NOTE on cmdline/search: both settings accept `fun(ctx): boolean` and are
             -- re-evaluated on every selection (completion/list.lua:170-175), so
@@ -89,28 +82,7 @@ return {
                 },
             },
 
-            snippets = {
-                preset = "luasnip",
-                jump = function(direction)
-                    local ls = require("luasnip")
-
-                    if not require("blink.cmp").is_visible() and not ls.locally_jumpable(1) and ls.expandable() then
-                        return ls.expand_or_jump()
-                    end
-
-                    if direction == 1 then
-                        local mode = vim.api.nvim_get_mode().mode
-                        if mode == "s" or mode == "S" or mode == "\19" then
-                            local node = ls.session.current_nodes[vim.api.nvim_get_current_buf()]
-                            if node and node.type == require("luasnip.util.types").insertNode then
-                                node:set_text({ "" })
-                            end
-                        end
-                    end
-
-                    return ls.jumpable(direction) and ls.jump(direction)
-                end,
-            },
+            snippets = { preset = "luasnip" },
 
             completion = {
                 -- No `keyword.range` on purpose: 'full' would fix the duplicated
@@ -122,6 +94,9 @@ return {
                 ghost_text = { show_without_selection = true },
                 documentation = { auto_show = true },
                 menu = {
+                    auto_show = function(ctx)
+                        return not require("luasnip").in_snippet()
+                    end,
                     draw = {
                         columns = { { "kind_icon", gap = 0, "kind" }, { "label", "label_description", gap = 1 } },
                         components = {

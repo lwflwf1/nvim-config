@@ -143,10 +143,13 @@ return {
                 -- accept the AI suggestion first (it beats motion)
                 { condition = prediction_visible, action = prediction_accept },
                 "blink_next",
+                "luasnip_next",
                 { condition = tabout.condition, action = tabout.action },
             })
+            keymap.map_multistep("s", "<Tab>", { "blink_next", "luasnip_next" })
             keymap.map_multistep("i", "<S-Tab>", {
                 "blink_prev",
+                "luasnip_prev",
                 -- step back in over a closer (beyond TabOut; no S-Tab there)
                 { condition = tabout.back_in_condition, action = function() return "<Left>" end },
                 -- VSCode muscle memory: S-Tab in the indent zone dedents (mini
@@ -193,6 +196,26 @@ return {
                 },
                 { condition = prediction_visible, action = prediction_dismiss },
             })
+
+            local function snippet_jumpable()
+                local ok, ls = pcall(require, "luasnip")
+                return ok and ls.expand_or_locally_jumpable()
+            end
+            local function snippet_clear_jump()
+                local ls = require("luasnip")
+                vim.schedule(function()
+                    local mode = vim.api.nvim_get_mode().mode
+                    if mode == "s" or mode == "S" or mode == "\19" then
+                        local node = ls.session.current_nodes[vim.api.nvim_get_current_buf()]
+                        if node and node.type == require("luasnip.util.types").insertNode then
+                            node:set_text({ "" })
+                        end
+                    end
+                    ls.expand_or_jump()
+                end)
+                return ""
+            end
+            keymap.map_multistep({ "i", "s" }, "<C-j>", { { condition = snippet_jumpable, action = snippet_clear_jump } })
 
             keymap.map_multistep({ "n", "x" }, "<Esc>", {
                 { condition = mc.is_active, action = mc.clear },
