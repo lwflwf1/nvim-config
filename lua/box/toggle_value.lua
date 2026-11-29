@@ -2,6 +2,8 @@
 -- through the group it belongs to in `toggle_dict`.
 local M = {}
 
+local max_len = 0
+
 local toggle_dict = {
     { "&", "|" },
     { "~", "!" },
@@ -32,19 +34,25 @@ local function toggle_value(direction)
     local row, col = pos[1], pos[2] + 1
 
     local best
+
+    local ws = col - max_len > 1 and col - max_len or 1
+    local we = col + max_len < #line and col + max_len or #line
+
+    local window = line:sub(ws, we)
+
     for _, group in ipairs(toggle_dict) do
         for i, v in ipairs(group) do
             local init = 1
             while true do
-                local s, e = line:find(v, init, true)
+                local s, e = window:find(v, init, true)
                 if not s then break end
-                local before = s > 1 and line:sub(s - 1, s - 1) or ""
-                local after = line:sub(e + 1, e + 1)
+                local before = s + ws - 1 > 1 and line:sub(s + ws - 2, s + ws - 2) or ""
+                local after = line:sub(e + ws, e + ws)
                 local bounded = (not is_word_char(v:sub(1, 1)) or not is_word_char(before))
                     and (not is_word_char(v:sub(-1)) or not is_word_char(after)
                         or v:sub(1, 1) == "'")
-                if col >= s and col <= e and bounded and (not best or #v >= best.len) then
-                    best = { group = group, i = i, len = #v, s = s, e = e }
+                if col-ws+1 >= s and col-ws+1 <= e and bounded and (not best or #v >= best.len) then
+                    best = { group = group, i = i, len = #v, s = s+ws-1, e = e+ws-1 }
                     -- only choose the first match of v
                     break;
                 end
@@ -70,6 +78,13 @@ local function toggle_value(direction)
 end
 
 function M.setup()
+    for _, group in ipairs(toggle_dict) do
+        for _, v in ipairs(group) do
+            if #v > max_len then
+                max_len = #v;
+            end
+        end
+    end
     vim.keymap.set("n", "[v", function ()
         toggle_value("prev")
     end, { noremap = true, silent = true, desc = "Toggle previous value" })
