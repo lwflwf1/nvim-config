@@ -336,7 +336,17 @@ return {
                     Snacks.toggle.option("spell", { name = "Spelling" }):map("<leader>uS")
                     Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>uw")
                     Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>ul")
-                    Snacks.toggle.diagnostics():map("<leader>ud")
+                    Snacks.toggle.new({
+                        id = "diagnostics_inline",
+                        name = "Diagnostics Inline",
+                        get = function()
+                            local c = vim.diagnostic.config()
+                            return c.virtual_text ~= false or c.underline ~= false
+                        end,
+                        set = function(state)
+                            vim.diagnostic.config({ virtual_text = state, underline = state })
+                        end,
+                    }):map("<leader>ud")
                     Snacks.toggle.line_number():map("<leader>uL")
                     Snacks.toggle.option("conceallevel", { off = 0, on = vim.o.conceallevel > 0 and vim.o.conceallevel or 2 }):map("<leader>uc")
                     Snacks.toggle.treesitter():map("<leader>uT")
