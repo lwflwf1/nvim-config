@@ -89,7 +89,28 @@ return {
                 },
             },
 
-            snippets = { preset = "luasnip" },
+            snippets = {
+                preset = "luasnip",
+                jump = function(direction)
+                    local ls = require("luasnip")
+
+                    if not require("blink.cmp").is_visible() and not ls.locally_jumpable(1) and ls.expandable() then
+                        return ls.expand_or_jump()
+                    end
+
+                    if direction == 1 then
+                        local mode = vim.api.nvim_get_mode().mode
+                        if mode == "s" or mode == "S" or mode == "\19" then
+                            local node = ls.session.current_nodes[vim.api.nvim_get_current_buf()]
+                            if node and node.type == require("luasnip.util.types").insertNode then
+                                node:set_text({ "" })
+                            end
+                        end
+                    end
+
+                    return ls.jumpable(direction) and ls.jump(direction)
+                end,
+            },
 
             completion = {
                 -- No `keyword.range` on purpose: 'full' would fix the duplicated
