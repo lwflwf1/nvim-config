@@ -1,3 +1,6 @@
+local ls = require("luasnip")
+local postfix = require("luasnip.extras.postfix").postfix
+
 return {
     parse({ trig = "class object", priority = 2000, }, [[
 class ${1:$TM_FILENAME_BASE} extends ${2:uvm_object};
@@ -43,14 +46,26 @@ endclass
 `uvm_error("$1", "$2")
     ]]),
 
-    parse({ trig = "function", priority = 2000, }, [[
-${1:virtual }function ${2:void} ${3:name}(${4});
+    parse({ trig = "virtual function", priority = 2000, }, [[
+virtual function ${2:void} ${3:name}(${4});
     $0
 endfunction
     ]]),
 
+    parse({ trig = "function", priority = 2000, }, [[
+function ${2:void} ${3:name}(${4});
+    $0
+endfunction
+    ]]),
+
+    parse({ trig = "virtual task", priority = 2000, }, [[
+virtual task ${2:name}(${3});
+    $0
+endtask
+    ]]),
+
     parse({ trig = "task", priority = 2000, }, [[
-${1:virtual }task ${2:name}(${3});
+task ${2:name}(${3});
     $0
 endtask
     ]]),
@@ -144,4 +159,18 @@ $0
 
 `endif
     ]]),
+
+    postfix({ trig = "randomize", match_pattern = "[%w_]+[%.:]+$", priority = 2000 }, {
+        ls.text_node("if (!"),
+        ls.function_node(function(_, parent)
+            return parent.snippet.env.POSTFIX_MATCH or ""
+        end, {}),
+        ls.text_node("randomize("),
+        ls.insert_node(1),
+        ls.text_node(") with {"),
+        ls.text_node({ "", "    " }),
+        ls.insert_node(0),
+        ls.text_node({ "", "}) else " }),
+        ls.insert_node(2, "`uvm_fatal(\"RANDOMIZE\", \"randomize fail\")"),
+    }),
 }
