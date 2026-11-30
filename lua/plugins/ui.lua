@@ -280,6 +280,13 @@ return {
                 lualine_x = {
                     {
                         function ()
+                            local ok, ls = pcall(require, "luasnip")
+                            return ok and ls.in_snippet() and " " or ""
+                        end,
+                        color = function() return group_fg("DiagnosticWarn") end,
+                    },
+                    {
+                        function ()
                             local prefix = require("box.sticky").status()
                             return prefix ~= "" and "Sticky: "..prefix or ""
                         end,
