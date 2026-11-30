@@ -76,15 +76,7 @@ return {
             -- Priority: cursortab prediction > blink menu > tab-out > raw keys.
             local tabout = require("box.tabout")
             local pair_space = require("box.pair_space")
-            local function blink_menu_visible()
-                local ok, blink = pcall(require, "blink.cmp")
-                return ok and blink.is_menu_visible()
-            end
             -- same condition mini.keymap's `blink_accept` builtin uses
-            local function blink_item_selected()
-                local ok, blink = pcall(require, "blink.cmp")
-                return ok and blink.is_menu_visible() and blink.get_selected_item() ~= nil
-            end
             local mc = require("box.multicursor")
 
             -- cursortab steps, shared by the <Tab>, <S-Tab> and <Esc> chains.
@@ -135,6 +127,7 @@ return {
             -- is built (i.e. at startup), and the plugin is absent on RHEL6.
             keymap.map_multistep("n", "<Tab>", {
                 { condition = prediction_visible, action = prediction_accept },
+                "luasnip_next",
             })
 
             -- smart <Tab> (insert): cursortab ghost text > blink next > TabOut >
@@ -181,7 +174,10 @@ return {
             -- returns early and the press would be swallowed.
             keymap.map_multistep("c", "<CR>", {
                 {
-                    condition = blink_item_selected,
+                    condition = function ()
+                        local ok, blink = pcall(require, "blink.cmp")
+                        return ok and blink.is_menu_visible() and blink.get_selected_item() ~= nil
+                    end,
                     action = function()
                         return "<Cmd>lua require('blink.cmp').accept_and_enter()<CR>"
                     end,
@@ -211,10 +207,24 @@ return {
 
             keymap.map_multistep({ "n", "x", "i" }, "<Esc>", {
                 {
-                    condition = blink_menu_visible,
-                    action = function() pcall(function() require("blink.cmp").cancel() end) end,
+                    condition = function ()
+                        local ok, blink = pcall(require, "blink.cmp")
+                        return ok and blink.is_menu_visible()
+                    end,
+                    action = function()
+                        require("blink.cmp").cancel()
+                    end,
                 },
                 { condition = prediction_visible, action = prediction_dismiss },
+                {
+                    condition = function ()
+                        local ok, ls = pcall(require, "luasnip")
+                        return ok and ls.in_snippet()
+                    end,
+                    action = function ()
+                        require("luasnip").unlink_current()
+                    end
+                },
                 { condition = mc.is_active, action = mc.clear },
                 { condition = function() return vim.v.hlsearch == 1 end,
                   action = function() vim.cmd("nohlsearch") end },
