@@ -68,7 +68,7 @@ return {
             })
 
             local keymap = require("mini.keymap")
-            keymap.map_combo("i", "jj", "<BS><BS><Esc>", { delay = 500 })
+            keymap.map_combo("i", "jj", "<BS><BS><C-\\><C-n>", { delay = 500 })
             keymap.map_combo("t", "jj", "<BS><BS><C-\\><C-n>", { delay = 500 })
 
             -- Smart multistep keys: the rule engine lives in box/tabout.lua
@@ -189,14 +189,6 @@ return {
                 "minipairs_cr",
             })
 
-            keymap.map_multistep("i", "<c-h>", {
-                {
-                    condition = blink_menu_visible,
-                    action = function() pcall(function() require("blink.cmp").hide() end) end,
-                },
-                { condition = prediction_visible, action = prediction_dismiss },
-            })
-
             local function snippet_jumpable()
                 local ok, ls = pcall(require, "luasnip")
                 return ok and ls.expand_or_locally_jumpable()
@@ -217,9 +209,13 @@ return {
             end
             keymap.map_multistep({ "i", "s" }, "<C-j>", { { condition = snippet_jumpable, action = snippet_clear_jump } })
 
-            keymap.map_multistep({ "n", "x" }, "<Esc>", {
-                { condition = mc.is_active, action = mc.clear },
+            keymap.map_multistep({ "n", "x", "i" }, "<Esc>", {
+                {
+                    condition = blink_menu_visible,
+                    action = function() pcall(function() require("blink.cmp").cancel() end) end,
+                },
                 { condition = prediction_visible, action = prediction_dismiss },
+                { condition = mc.is_active, action = mc.clear },
                 { condition = function() return vim.v.hlsearch == 1 end,
                   action = function() vim.cmd("nohlsearch") end },
             })

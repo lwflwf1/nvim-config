@@ -79,6 +79,7 @@ return {
                         timeout_ms = 20000,
                         score_offset = 50,
                     },
+                    snippets = { opts = { prefer_doc_trig = true } },
                 },
             },
 
@@ -124,7 +125,16 @@ return {
             -- never reads the resolved config.
             require("box.blink_suffix").setup()
 
-            require("blink.cmp").setup(opts)
+            local cmp = require("blink.cmp")
+            cmp.setup(opts)
+
+            vim.keymap.set("i", "<C-l>", function()
+                if cmp.is_menu_visible() then
+                    cmp.cancel()
+                else
+                    cmp.show()
+                end
+            end, { silent = true, desc = "Toggle blink.cmp menu" })
         end,
     },
 }

@@ -201,7 +201,6 @@ function M.setup()
                 vim.lsp.buf.hover()
             end
         end, bopts("Peek fold or LSP hover"))
-        vim.keymap.set("n", "gk", vim.lsp.buf.signature_help, bopts("Signature help"))
         vim.keymap.set("n", "grd", vim.diagnostic.open_float, bopts("Diagnostic float"))
 
     end

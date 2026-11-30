@@ -430,6 +430,15 @@ return {
         config = function(_, opts)
             require("noice").setup(opts)
 
+            vim.keymap.set({ "n", "i" }, "<C-s>", function()
+                if vim.bo.filetype == "noice" then
+                    vim.cmd("wincmd p")
+                    vim.cmd("startinsert")
+                else
+                    vim.lsp.buf.signature_help()
+                end
+            end, { silent = true, desc = "Toggle noice signature / leave + insert" })
+
             local function noice_scroll(delta, n_fallback, i_fallback)
                 return function()
                     if not require("noice.lsp").scroll(delta) then
