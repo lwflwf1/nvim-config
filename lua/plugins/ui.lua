@@ -456,8 +456,6 @@ return {
             end
 
             local map_opts = { silent = true, expr = true }
-            vim.keymap.set({ "n", "i", "s" }, "<C-f>", noice_scroll(4, "<C-f>zz", "<Right>"), map_opts)
-            vim.keymap.set({ "n", "i", "s" }, "<C-b>", noice_scroll(-4, "<C-b>zz", "<Left>"), map_opts)
             vim.keymap.set({ "n", "i", "s" }, "<C-d>", noice_scroll(4, "<C-d>zz", "<Del>"), map_opts)
             vim.keymap.set({ "n", "i", "s" }, "<C-u>", noice_scroll(-4, "<C-u>zz", "<C-u>"), map_opts)
         end,
