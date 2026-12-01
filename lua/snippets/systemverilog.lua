@@ -170,7 +170,7 @@ $0
         ls.text_node(") with {"),
         ls.text_node({ "", "    " }),
         ls.insert_node(0),
-        ls.text_node({ "", "}) else " }),
+        ls.text_node({ "", "}) " }),
         ls.insert_node(2, "`uvm_fatal(\"RANDOMIZE\", \"randomize fail\")"),
     }),
 }
