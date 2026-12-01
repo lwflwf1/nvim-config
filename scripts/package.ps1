@@ -11,9 +11,11 @@ NOTE: the produced bundle targets LINUX x86_64 offline machines (the nvim
 old-glibc build and all tool caches are the linux assets). The config/ directory
 is CLONED from a git remote (default https://github.com/lwflwf1/nvim-config.git,
 override with -ConfigRepo/-ConfigRev) so the bundle is reproducible and free of
-local working-tree junk. data/ carries only the local plugin cache (lazy/); the
-Windows-specific mason/ and site/ trees are NOT bundled - the offline installer
-supplies the Linux tool binaries from tools/ + npm-tools + glibc-2.34 wrappers.
+local working-tree junk. data/ carries the local plugin cache (lazy/) plus one
+file the config cannot deliver: site/queries/systemverilog/highlights.scm from
+the external SV parser fork (see "Copying data"). The Windows-specific mason/
+and the rest of site/ are NOT bundled - the offline installer supplies the
+Linux tool binaries from tools/ + npm-tools + glibc-2.34 wrappers.
 
 Output: <out>/nvim-bundle-linux-x86_64-<date>.tar.gz
   config/            config directory (git clone of the remote)
@@ -276,8 +278,9 @@ Copy-Item -Recurse -Force (Join-Path $script:DataDir "lazy") (Join-Path $dataCop
 # Belt-and-suspenders: drop any Windows binaries that may have slipped into
 # plugin trees (plugins are Lua, but be safe). *.dll.tmp/*.so.tmp/*.dylib.tmp
 # cover staged update binaries (fff's updater leaves libfff_nvim.dll.tmp on
-# Windows after a rename over a loaded DLL fails). mason/ and site/ are
-# intentionally NOT bundled - the offline installer provides the Linux tools.
+# Windows after a rename over a loaded DLL fails). mason/ and site/ (except the
+# systemverilog query file below) are NOT bundled - the offline installer
+# provides the Linux tools.
 foreach ($ext in @("*.exe","*.dll","*.cmd","*.bat","*.dll.tmp","*.so.tmp","*.dylib.tmp")) {
     Get-ChildItem -Path (Join-Path $dataCopy "lazy") -Recurse -Force -Include $ext -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 }
@@ -285,6 +288,22 @@ foreach ($ext in @("*.exe","*.dll","*.cmd","*.bat","*.dll.tmp","*.so.tmp","*.dyl
 # break the overlay copy (cp -a -> EACCES) on update/config-only installs.
 Get-ChildItem -Path (Join-Path $dataCopy "lazy") -Recurse -Force -Directory -Filter ".git" -ErrorAction SilentlyContinue |
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+# The systemverilog queries come from the external parser fork
+# (lwflwf1/tree-sitter-systemverilog), not from nvim-treesitter's runtime. The
+# installer only copies them while compiling that parser (full/--update with
+# parser-sources), so a config-only bundle would leave the target's
+# site/queries/systemverilog at whatever revision it had. Ship the built query:
+# install-offline.sh overlay-merges data/site into the target's site for every
+# bundle type (parser/ is still excluded - never ship .so).
+$svQuery = Join-Path $script:DataDir "site\queries\systemverilog\highlights.scm"
+if (Test-Path $svQuery) {
+    $svDst = Join-Path $dataCopy "site\queries\systemverilog"
+    New-Item -ItemType Directory -Force -Path $svDst | Out-Null
+    Copy-Item $svQuery (Join-Path $svDst "highlights.scm") -Force
+    Ok "systemverilog query -> data/site/queries/systemverilog/highlights.scm"
+} else {
+    Warn "systemverilog query not found at $svQuery - bundle will keep the target's copy"
+}
 Ok "config + data copied"
 # No mason/ packages are bundled (Linux tools come from tools/ + npm-tools).
 Manifest "mason=0"

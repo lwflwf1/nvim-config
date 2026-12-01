@@ -1108,8 +1108,11 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -Out <outdir> -Prox
 - Output: `<out>/nvim-bundle-linux-x86_64-<date>[-config|-config-parsers].zip`.
 - `config/` is **cloned from the remote** (reproducible; no local working-tree
   junk) — commit + push before packaging.
-- `data/` carries only `lazy/` (mason/ and site/ are NOT bundled; the offline
-  installer supplies Linux tools).
+- `data/` carries `lazy/` plus `site/queries/systemverilog/highlights.scm` (the
+  fork's custom query — a config-only bundle never runs the parser compile, so
+  this is the file that updates SV highlighting on the target; the installer's
+  data/site overlay merges it for every bundle type). mason/ and the rest of
+  site/ are NOT bundled; the offline installer supplies Linux tools.
 - Packaging strips `*.dll/exe/cmd/bat` from plugin trees but **keeps `.so`** —
   that's how the prebuilt fff RHEL6 binary survives.
 - Download cache: `<out>/.nvim-tool-cache/` (keyed by resolved version).
@@ -1208,9 +1211,10 @@ $a.Dispose()
 ```
 
 Expected: `-config` bundle has `config/`, `data/`, `lazy-lock.json`, `manifest.txt`,
-and `data/lazy/fff/target/release/libfff_nvim.so` (~12.7 MB, ELF
-`7F 45 4C 46`) — **no** `nvim/`, `tools/`, `parser-sources/`. `manifest.txt` must
-contain `fff-rhel6 glibc2.17 sha256=<hash>`.
+`data/site/queries/systemverilog/highlights.scm` (exact bytes of the fork's
+`queries/highlights.scm`), and `data/lazy/fff/target/release/libfff_nvim.so`
+(~12.7 MB, ELF `7F 45 4C 46`) — **no** `nvim/`, `tools/`, `parser-sources/`.
+`manifest.txt` must contain `fff-rhel6 glibc2.17 sha256=<hash>`.
 
 ## Rebuilding the fff RHEL6 binary
 
