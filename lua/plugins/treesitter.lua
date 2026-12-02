@@ -151,9 +151,15 @@ return {
             vim.keymap.set("n", "]E", function() ts_move.goto_next_end("@property.outer") end, { desc = "next property end" })
             vim.keymap.set("n", "[E", function() ts_move.goto_previous_end("@property.outer") end, { desc = "prev property end" })
 
-            -- Move: next jumps
-            vim.keymap.set("n", "]c", function() ts_move.goto_next("@class.outer") end, { desc = "next class" })
-            vim.keymap.set("n", "[c", function() ts_move.goto_previous("@class.outer") end, { desc = "prev class" })
+            -- Move: next jumps; in diff view fall back to nvim-core diff-next/prev
+            require("mini.keymap").map_multistep("n", "]c", {
+                { condition = function() return vim.wo.diff end, action = function() vim.cmd("normal! ]c") end },
+                { condition = function() return not vim.wo.diff end, action = function() ts_move.goto_next("@class.outer") end },
+            })
+            require("mini.keymap").map_multistep("n", "[c", {
+                { condition = function() return vim.wo.diff end, action = function() vim.cmd("normal! [c") end },
+                { condition = function() return not vim.wo.diff end, action = function() ts_move.goto_previous("@class.outer") end },
+            })
 
             -- Swap
             vim.keymap.set("n", "<leader>t>", function() ts_swap.swap_next("@parameter.inner") end, { desc = "swap param right" })
