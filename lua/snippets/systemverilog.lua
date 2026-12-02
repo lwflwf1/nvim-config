@@ -31,41 +31,41 @@ endclass
     ]]),
 
     parse({ trig = "info", priority = 2000, }, [[
-`uvm_info("$1", "$2", ${3:UVM_LOW})
+`uvm_info("$1", "$0", ${2:UVM_LOW})
     ]]),
 
     parse({ trig = "warning", priority = 2000, }, [[
-`uvm_warning("$1", "$2")
+`uvm_warning("$1", "$0")
     ]]),
 
     parse({ trig = "fatal", priority = 2000, }, [[
-`uvm_fatal("$1", "$2")
+`uvm_fatal("$1", "$0")
     ]]),
 
     parse({ trig = "error", priority = 2000, }, [[
-`uvm_error("$1", "$2")
+`uvm_error("$1", "$0")
     ]]),
 
     parse({ trig = "virtual function", priority = 2000, }, [[
-virtual function ${2:void} ${3:name}(${4});
+virtual function ${1:void} ${2:name}(${3});
     $0
 endfunction
     ]]),
 
     parse({ trig = "function", priority = 2000, }, [[
-function ${2:void} ${3:name}(${4});
+function ${1:void} ${2:name}(${3});
     $0
 endfunction
     ]]),
 
     parse({ trig = "virtual task", priority = 2000, }, [[
-virtual task ${2:name}(${3});
+virtual task ${1:name}(${2});
     $0
 endtask
     ]]),
 
     parse({ trig = "task", priority = 2000, }, [[
-task ${2:name}(${3});
+task ${1:name}(${2});
     $0
 endtask
     ]]),
@@ -134,20 +134,20 @@ uvm_config_db#(${1:type})::get(${2:this}, "$3", "${4:name}", ${5:value});
     ]]),
 
     parse({ trig = "uvm_field", priority = 2000, }, [[
-`uvm_field_${1:type}(${2:var}, UVM_DEFAULT)
+`uvm_field_${1:type}(${0:var}, UVM_DEFAULT)
     ]]),
 
     parse({ trig = "uvm_field_enum", priority = 2000, }, [[
-`uvm_field_enum(${1:type}, ${2:var}, UVM_DEFAULT)
+`uvm_field_enum(${1:type}, ${0:var}, UVM_DEFAULT)
     ]]),
 
     parse({ trig = "uvm_object_utils", priority = 2000, }, [[
-`uvm_object_utils_begin(${1:type})
+`uvm_object_utils_begin(${0:type})
 `uvm_object_utils_end
     ]]),
 
     parse({ trig = "uvm_component_utils", priority = 2000, }, [[
-`uvm_component_utils_begin(${1:type})
+`uvm_component_utils_begin(${0:type})
 `uvm_component_utils_end
     ]]),
 
