@@ -67,6 +67,28 @@ return {
                 oldfile = { suffix = '' },
             })
 
+            -- Exclusive word highlight: Snacks.words (LSP documentHighlight) vs
+            -- mini.cursorword (lexical). Disable mini per-buffer when an LSP
+            -- client supports documentHighlight; no LSP -> mini stays on.
+            require("mini.cursorword").setup({})
+            local hl_method = "textDocument/documentHighlight"
+            local function has_lsp_highlight(buf)
+                return #vim.lsp.get_clients({ bufnr = buf, method = hl_method }) > 0
+            end
+            vim.api.nvim_create_autocmd("LspAttach", { callback = function(args)
+                local client = vim.lsp.get_client_by_id(args.data.client_id)
+                if client and client:supports_method(hl_method, args.buf) then
+                    vim.b[args.buf].minicursorword_disable = true
+                end
+            end })
+            vim.api.nvim_create_autocmd("LspDetach", { callback = function(args)
+                vim.schedule(function()
+                    if vim.api.nvim_buf_is_valid(args.buf) then
+                        vim.b[args.buf].minicursorword_disable = has_lsp_highlight(args.buf)
+                    end
+                end)
+            end })
+
             local keymap = require("mini.keymap")
             keymap.map_combo("i", "jj", "<BS><BS><C-\\><C-n>", { delay = 500 })
             keymap.map_combo("t", "jj", "<BS><BS><C-\\><C-n>", { delay = 500 })
