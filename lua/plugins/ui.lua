@@ -281,14 +281,14 @@ return {
                     {
                         function ()
                             local ok, ls = pcall(require, "luasnip")
-                            return ok and ls.in_snippet() and " " or ""
+                            return ok and ls.in_snippet() and " " or ""
                         end,
                         color = function() return group_fg("DiagnosticWarn") end,
                     },
                     {
                         function ()
                             local prefix = require("box.sticky").status()
-                            return prefix ~= "" and "Sticky: "..prefix or ""
+                            return prefix ~= "" and " "..prefix or ""
                         end,
                         color = function() return group_fg("DiagnosticError") end,
                     },
