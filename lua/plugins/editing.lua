@@ -58,13 +58,13 @@ return {
                 replace  = { prefix = "s" },
                 sort     = { prefix = "" },
             })
+            require("box.mc_replace").setup()
 
             require("mini.bracketed").setup({
                 file = { suffix = '' },
                 comment = { suffix = '' },
                 location = { suffix = '' },
                 buffer = { suffix = '' },
-                oldfile = { suffix = '' },
             })
 
             -- Exclusive word highlight: Snacks.words (LSP documentHighlight) vs
@@ -92,6 +92,59 @@ return {
             local keymap = require("mini.keymap")
             keymap.map_combo("i", "jj", "<BS><BS><C-\\><C-n>", { delay = 500 })
             keymap.map_combo("t", "jj", "<BS><BS><C-\\><C-n>", { delay = 500 })
+
+            keymap.map_multistep("n", "]]", {
+                {
+                    condition = function()
+                        local ok, w = pcall(require, "snacks.words")
+                        if not (ok and w.is_enabled({ modes = true })) then return false end
+                        local refs, idx = w.get()
+                        return idx ~= nil and refs[idx + vim.v.count1] ~= nil
+                    end,
+                    action = function()
+                        local n = vim.v.count1
+                        return function() require("snacks.words").jump(n) end
+                    end,
+                },
+                {
+                    condition = function() return vim.fn.expand("<cword>") ~= "" end,
+                    action = function()
+                        local n, word = vim.v.count1, vim.fn.expand("<cword>")
+                        return function()
+                            local pat = "\\V\\<" .. vim.fn.escape(word, "\\") .. "\\>"
+                            for _ = 1, n do
+                                if vim.fn.search(pat, "W") == 0 then break end
+                            end
+                        end
+                    end,
+                },
+            })
+            keymap.map_multistep("n", "[[", {
+                {
+                    condition = function()
+                        local ok, w = pcall(require, "snacks.words")
+                        if not (ok and w.is_enabled({ modes = true })) then return false end
+                        local refs, idx = w.get()
+                        return idx ~= nil and refs[idx - vim.v.count1] ~= nil
+                    end,
+                    action = function()
+                        local n = -vim.v.count1
+                        return function() require("snacks.words").jump(n) end
+                    end,
+                },
+                {
+                    condition = function() return vim.fn.expand("<cword>") ~= "" end,
+                    action = function()
+                        local n, word = vim.v.count1, vim.fn.expand("<cword>")
+                        return function()
+                            local pat = "\\V\\<" .. vim.fn.escape(word, "\\") .. "\\>"
+                            for _ = 1, n do
+                                if vim.fn.search(pat, "Wb") == 0 then break end
+                            end
+                        end
+                    end,
+                },
+            })
 
             -- Smart multistep keys: the rule engine lives in box/tabout.lua
             -- (imports nothing), the chains are declared HERE against mini.

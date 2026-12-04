@@ -312,8 +312,8 @@ return {
             { "<leader>un", function() Snacks.notifier.hide() end,           desc = "Dismiss All Notifications" },
             { "<leader>uh", function() Snacks.notifier.show_history() end,   desc = "Notification History" },
             { "<leader>ln", function() Snacks.rename.rename_file() end,      desc = "Rename File" },
-            { "]]",         function() Snacks.words.jump(vim.v.count1) end,  desc = "Next Reference", mode = { "n", "t" } },
-            { "[[",         function() Snacks.words.jump(-vim.v.count1) end, desc = "Prev Reference", mode = { "n", "t" } },
+            { "]]",         function() Snacks.words.jump(vim.v.count1) end,  desc = "Next Reference", mode = "t" },
+            { "[[",         function() Snacks.words.jump(-vim.v.count1) end, desc = "Prev Reference", mode = "t" },
             { "<leader>uu", function() Snacks.picker.undo() end,             desc = "Undo history" },
             { "<leader>u.", function() Snacks.scratch() end,                 desc = "Toggle Scratch Buffer" },
             { "<leader>us", function() Snacks.scratch.select() end,          desc = "Select Scratch Buffer" },
@@ -341,7 +341,7 @@ return {
                         name = "Diagnostics Inline",
                         get = function()
                             local c = vim.diagnostic.config()
-                            return c.virtual_text ~= false or c.underline ~= false
+                            return c.virtual_text ~= false and c.underline ~= false
                         end,
                         set = function(state)
                             vim.diagnostic.config({ virtual_text = state, underline = state })
