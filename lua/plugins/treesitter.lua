@@ -153,12 +153,12 @@ return {
 
             -- Move: next jumps; in diff view fall back to nvim-core diff-next/prev
             require("mini.keymap").map_multistep("n", "]c", {
-                { condition = function() return vim.wo.diff end, action = function() vim.cmd("normal! ]c") end },
-                { condition = function() return not vim.wo.diff end, action = function() ts_move.goto_next("@class.outer") end },
+                { condition = function() return vim.wo.diff end, action = function() return function() vim.cmd("normal! ]c") end end },
+                { condition = function() return not vim.wo.diff end, action = function() return function() ts_move.goto_next("@class.outer") end end },
             })
             require("mini.keymap").map_multistep("n", "[c", {
-                { condition = function() return vim.wo.diff end, action = function() vim.cmd("normal! [c") end },
-                { condition = function() return not vim.wo.diff end, action = function() ts_move.goto_previous("@class.outer") end },
+                { condition = function() return vim.wo.diff end, action = function() return function() vim.cmd("normal! [c") end end },
+                { condition = function() return not vim.wo.diff end, action = function() return function() ts_move.goto_previous("@class.outer") end end },
             })
 
             -- Swap
