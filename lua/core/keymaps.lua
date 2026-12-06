@@ -37,6 +37,11 @@ map("i", "<C-e>", "<End>", d("Line end"))
 map("i", "<C-b>", "<Left>", d("Left one char"))
 map("i", "<C-f>", "<Right>", d("Right one char"))
 map("i", "<C-d>", "<Del>", d("Delete char"))
+map("i", "<M-b>", "<C-Left>", d("Left one word"))
+map("i", "<M-f>", "<C-Right>", d("Right one word"))
+map("i", "<M-d>", "<C-o>dw", d("Delete word forward"))
+-- readline kill-line; gives up digraph input (i_CTRL-K)
+map("i", "<C-k>", "<C-o>D", d("Delete to line end"))
 
 -- <C-v> pastes the clipboard literally and fixes the indent, as its own undo
 -- step (i_CTRL-R_CTRL-P + i_CTRL-G_u). Trade-off: loses built-in literal-insert
@@ -83,6 +88,18 @@ map("c", "<C-d>", "<Del>", cd("Cmdline: delete char"))
 map("c", "<C-v>", "<C-r><C-o>+", cd("Cmdline: paste from clipboard (literal)"))
 map("c", "<C-j>", "<down>", cd("Cmdline: history down"))
 map("c", "<C-k>", "<up>", cd("Cmdline: history up"))
+-- readline kill-word / transpose-chars
+map("c", "<M-d>", function()
+    local line, pos = vim.fn.getcmdline(), vim.fn.getcmdpos()
+    vim.fn.setcmdline(line:sub(1, pos - 1) .. (line:sub(pos):gsub("^%s*%S+", "")), pos)
+end, cd("Cmdline: kill word forward"))
+map("c", "<C-t>", function()
+    local line, pos = vim.fn.getcmdline(), vim.fn.getcmdpos()
+    local i = math.min(pos, #line)
+    if i < 2 then return end
+    local swapped = line:sub(1, i - 2) .. line:sub(i, i) .. line:sub(i - 1, i - 1) .. line:sub(i + 1)
+    vim.fn.setcmdline(swapped, math.min(pos + 1, #swapped + 1))
+end, cd("Cmdline: transpose chars"))
 
 -- Text objects for brackets/quotes
 map("o", "inb", [[:<C-u>silent execute "normal! /(\r:nohlsearch\rvi("<CR>]], d("Inside next ()"))

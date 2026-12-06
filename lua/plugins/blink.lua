@@ -95,8 +95,16 @@ return {
                 ghost_text = { show_without_selection = true },
                 documentation = { auto_show = true },
                 menu = {
-                    auto_show = function(ctx)
-                        return not require("luasnip").in_snippet()
+                    -- Auto-show is off inside snippets (LuaSnip placeholders are
+                    -- usually the better completion there). <C-l> below can
+                    -- toggle it back on for the current snippet session; the
+                    -- flag is cleared as soon as we are outside a snippet again.
+                    auto_show = function()
+                        if not require("luasnip").in_snippet() then
+                            vim.b.blink_auto_show_in_snippet = nil
+                            return true
+                        end
+                        return vim.b.blink_auto_show_in_snippet == true
                     end,
                     draw = {
                         columns = { { "kind_icon", gap = 0, "kind" }, { "label", "label_description", gap = 1 } },
@@ -129,6 +137,11 @@ return {
             cmp.setup(opts)
 
             vim.keymap.set("i", "<C-l>", function()
+                -- Inside a snippet auto-show is disabled; toggle it together
+                -- with the menu so <C-l> can turn it back on (and off) there.
+                if require("luasnip").in_snippet() then
+                    vim.b.blink_auto_show_in_snippet = not vim.b.blink_auto_show_in_snippet
+                end
                 if cmp.is_menu_visible() then
                     cmp.cancel()
                 else

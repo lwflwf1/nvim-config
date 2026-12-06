@@ -41,6 +41,13 @@ local function groups()
         SnacksNotifierWarn = { link = "NormalFloat" },
         SnacksNotifierError = { link = "NormalFloat" },
 
+        -- mini.cursorword's own groups, pointed at the LSP reference groups so
+        -- the lexical fallback looks exactly like Snacks.words (which just
+        -- calls vim.lsp.buf.document_highlight()). No `default`: themes define
+        -- these themselves (catppuccin: underline) and we mean to override.
+        MiniCursorword = { link = "LspReferenceText" },
+        MiniCursorwordCurrent = { link = "LspReferenceText" },
+
         -- gitsigns builds the Staged names per sign (signs.lua) but defines none
         -- of them -- not even as defaults -- and onedarkpro's gitsigns.lua has no
         -- Staged groups either, so a staged hunk loses its color entirely.
