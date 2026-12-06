@@ -160,6 +160,42 @@ $0
 `endif
     ]]),
 
+    parse({ trig = "cast", priority = 2000, }, [[
+if (!\$cast($1, $2)) begin
+    ${3:`uvm_fatal("CAST", "failed to cast type of $2 to type of $1")}
+end
+
+$0
+    ]]),
+
+    parse({ trig = "ifdef", priority = 2000, }, [[
+`ifdef $1
+    $0
+`endif
+    ]]),
+
+    parse({ trig = "ifndef", priority = 2000, }, [[
+`ifndef $1
+    $0
+`endif
+    ]]),
+
+    parse({ trig = "ifdef else", priority = 2000, }, [[
+`ifdef $1
+    $2
+`else
+    $0
+`endif
+    ]]),
+
+    parse({ trig = "ifndef else", priority = 2000, }, [[
+`ifndef $1
+    $2
+`else
+    $0
+`endif
+    ]]),
+
     postfix({ trig = "randomize", match_pattern = "[%w_]+[%.:]+$", priority = 2000 }, {
         ls.text_node("if (!"),
         ls.function_node(function(_, parent)
@@ -170,7 +206,9 @@ $0
         ls.text_node(") with {"),
         ls.text_node({ "", "    " }),
         ls.insert_node(0),
-        ls.text_node({ "", "}) " }),
+        ls.text_node({ "", "}) begin" }),
+        ls.text_node({ "", "    " }),
         ls.insert_node(2, "`uvm_fatal(\"RANDOMIZE\", \"randomize fail\")"),
+        ls.text_node({ "", "end" }),
     }),
 }
