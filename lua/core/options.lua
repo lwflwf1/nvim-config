@@ -77,6 +77,7 @@ opt.ttimeout = true
 opt.sessionoptions:remove("blank")
 opt.sessionoptions:remove("options")
 opt.sessionoptions:append("unix")
+opt.sessionoptions:remove("curdir")
 opt.startofline = false
 
 if vim.g.os == "windows" then
