@@ -5,7 +5,7 @@ return {
         keys = {
             { "<leader>lo", "<cmd>AerialToggle!<CR>", desc = "Toggle aerial outline" },
             { "<leader>lO", "<cmd>AerialNavToggle<CR>", desc = "Toggle aerial nav window" },
-            { "<leader>fs", function() require("aerial").snacks_picker() end, desc = "Aerial symbols (snacks)" },
+            { "<leader>fa", function() require("aerial").snacks_picker() end, desc = "Aerial symbols (snacks)" },
             { "]s", function() require("aerial").next() end, desc = "Next symbol" },
             { "[s", function() require("aerial").prev() end, desc = "Prev symbol" },
         },
