@@ -49,6 +49,7 @@ function M.setup()
     require("box.path").setup()
     require("box.sticky").setup(
         {
+            single_key_mode = true,
             mappings = {
                 g = {
                     keys = { "t", },

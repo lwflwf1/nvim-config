@@ -14,7 +14,7 @@ local function enter(prefix, keys)
     active = {
         prefix = prefix,
         keys = keys,
-        backup_maps = {}
+        backup_maps = {},
     }
 
     for _, k in ipairs(keys) do
@@ -27,14 +27,18 @@ local function enter(prefix, keys)
     end
 end
 
+local function restore_keymap(maps)
+    for k, m in pairs(maps) do
+        pcall(vim.keymap.del, "n", k)
+        if next(m) then
+            vim.fn.mapset(m)
+        end
+    end
+end
+
 local function leave()
     if active then
-        for k, m in pairs(active.backup_maps) do
-            pcall(vim.keymap.del, "n", k)
-            if next(m) then
-                vim.fn.mapset(m)
-            end
-        end
+        restore_keymap(active.backup_maps)
     end
     active = nil
     pending = ""
@@ -46,7 +50,10 @@ local function detect()
         for _, k in ipairs(v.keys or {}) do
             local seq = vim.keycode(prefix..k)
             if #pending >= #seq and pending:sub(-#seq) == seq then
-                return prefix
+                if opts.single_key_mode then
+                    return {prefix, {k}}
+                end
+                return {prefix, v.keys}
             end
             if vim.startswith(seq, pending) then
                 wait = true
@@ -78,7 +85,6 @@ local function handle(_, typed)
             end
         end
         leave()
-        return
     end
 
     pending = pending .. typed
@@ -95,7 +101,7 @@ local function handle(_, typed)
     elseif state == "drop" then
         pending = ""
     else
-        enter(state, opts.mappings[state].keys)
+        enter(state[1], state[2])
     end
 
 end
@@ -105,8 +111,7 @@ local reported = false
 local function safe_handle(key, typed)
     local ok, err = pcall(handle, key, typed)
     if not ok then
-        active = nil
-        pending = ""
+        pcall(leave)
         if not reported then
             reported = true
             vim.schedule(function()
