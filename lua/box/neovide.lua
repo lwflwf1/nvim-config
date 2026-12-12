@@ -2,7 +2,6 @@ if not vim.g.neovide then
     return
 end
 
-vim.o.guifont = "JetBrainsMono Nerd Font Mono:h15"
 
 -- option key as meta (matches kitty's macos_option_as_alt left)
 vim.g.neovide_input_macos_option_key_is_meta = "only_left"
